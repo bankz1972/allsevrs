@@ -1,7 +1,6 @@
 const express = require('express');
 const cors = require('cors');
 const axios = require('axios');
-const path = require('path');
 
 const app = express();
 
@@ -18,10 +17,14 @@ const TURNSTILE_SECRET_KEY = '0x4AAAAAAEGO7B0sG8eUjS-qhzq9lJsUuY4';
 app.use(cors());
 app.use(express.json());
 
-// Serve HTML (Only if you are hosting the frontend on Railway too)
-// If your frontend is hosted elsewhere, this route is not needed, but keeping it harmless.
+// Root endpoint - simple JSON response since no frontend is bundled with this service
 app.get('/', (req, res) => {
-    res.sendFile(path.join(__dirname, 'index.html'));
+    res.json({ status: 'ok', service: 'turnstile-verification-bot' });
+});
+
+// Health check endpoint for Railway
+app.get('/health', (req, res) => {
+    res.json({ ok: true });
 });
 
 // Verify Turnstile and Send Telegram
@@ -76,10 +79,6 @@ app.post('/verify', async (req, res) => {
 });
 
 // Start the server on the specified port
-app.listen(PORT, () => {
-    console.log(`Server running on port ${PORT}`);
-});
-
 app.listen(PORT, () => {
     console.log(`Server running on port ${PORT}`);
 });
